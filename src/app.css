@@ -1,0 +1,79 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+	--font-heading: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+	--font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+	--font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+	--color-canvas: #F7F6F3;
+	--color-surface: #FFFFFF;
+	--color-ink: #1C1917;
+	--color-ink-muted: #57534E;
+	--color-line: #E5E2DC;
+	--color-brand: #0F5132;
+	--color-brand-hover: #0B3D26;
+	--color-brand-soft: #ECF4EF;
+}
+
+@layer base {
+	html {
+		font-family: var(--font-sans);
+		font-size: 16px;
+		line-height: 1.5;
+		color: #1C1917;
+		background-color: #F7F6F3;
+	}
+
+	html.dark {
+		color: #F2F0EB;
+		background-color: #141413;
+	}
+
+	h1, h2, h3, h4 {
+		font-family: var(--font-heading);
+		letter-spacing: -0.02em;
+	}
+
+	body {
+		background-color: #F7F6F3;
+		color: #1C1917;
+		font-size: 15px;
+		line-height: 1.5;
+	}
+
+	.dark body {
+		background-color: #141413;
+		color: #F2F0EB;
+	}
+}
+
+.surface-card {
+	background-color: #FFFFFF;
+	border: 1px solid #E5E2DC;
+	border-radius: 8px;
+}
+
+.dark .surface-card {
+	background-color: #1D1C1A;
+	border-color: #2E2C28;
+}
+
+::-webkit-scrollbar {
+	width: 6px;
+	height: 6px;
+}
+
+::-webkit-scrollbar-track {
+	background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+	background-color: #D6D3CD;
+	border-radius: 3px;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+	background-color: #3A3834;
+}

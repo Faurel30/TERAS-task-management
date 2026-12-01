@@ -1,0 +1,17 @@
+node_modules/
+.svelte-kit/
+dist/
+build/
+.cache/
+.env*
+.vite/
+vite.config.*.timestamp-*
+*.tsbuildinfo
+*-debug.log*
+logs/
+*.log
+.figma/
+AGENTS.md
+CLAUDE.md
+/.plugins/
+/.opencode-skills/
