@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { appStore, getTodayStr, type Difficulty } from '$lib/stores/app.svelte';
+	import { appStore, getTodayStr, motionDuration, type Difficulty } from '$lib/stores/app.svelte';
 	import { Checkbox } from 'bits-ui';
 	import { fade } from 'svelte/transition';
 	import { Check, ChevronLeft, ChevronRight } from '@lucide/svelte';
@@ -92,7 +92,11 @@
 	}
 </script>
 
-<div class="space-y-8" in:fade={{ duration: 180 }}>
+<svelte:head>
+	<title>Kalender - Teras</title>
+</svelte:head>
+
+<div class="space-y-8" in:fade={{ duration: motionDuration(180) }}>
 	<header class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#E5E2DC] dark:border-[#2E2C28]">
 		<div>
 			<h1 class="font-heading text-2xl sm:text-3xl font-bold text-[#1C1917] dark:text-[#F2F0EB]">Kalender</h1>
@@ -121,18 +125,18 @@
 					<button
 						type="button"
 						onclick={prevMonth}
-						class="p-2 rounded-md border border-[#E5E2DC] dark:border-[#2E2C28] hover:border-[#1C1917] dark:hover:border-[#A8A29E] transition-colors cursor-pointer"
+						class="min-h-11 min-w-11 inline-flex items-center justify-center rounded-md border border-[#E5E2DC] dark:border-[#2E2C28] hover:border-[#1C1917] dark:hover:border-[#A8A29E] transition-colors"
 						aria-label="Bulan sebelumnya"
 					>
-						<ChevronLeft class="w-4 h-4" />
+						<ChevronLeft class="w-4 h-4" aria-hidden="true" />
 					</button>
 					<button
 						type="button"
 						onclick={nextMonth}
-						class="p-2 rounded-md border border-[#E5E2DC] dark:border-[#2E2C28] hover:border-[#1C1917] dark:hover:border-[#A8A29E] transition-colors cursor-pointer"
+						class="min-h-11 min-w-11 inline-flex items-center justify-center rounded-md border border-[#E5E2DC] dark:border-[#2E2C28] hover:border-[#1C1917] dark:hover:border-[#A8A29E] transition-colors"
 						aria-label="Bulan berikutnya"
 					>
-						<ChevronRight class="w-4 h-4" />
+						<ChevronRight class="w-4 h-4" aria-hidden="true" />
 					</button>
 				</div>
 			</div>
@@ -159,7 +163,7 @@
 								? 'bg-[#ECF4EF] dark:bg-[#192B22] border-[#0F5132]/40 text-[#0F5132] dark:text-[#75D1A1]'
 								: cell.inMonth
 									? 'bg-[#FFFFFF] dark:bg-[#1D1C1A] border-[#E5E2DC] dark:border-[#2E2C28] hover:border-[#A8A29E] text-[#1C1917] dark:text-[#F2F0EB]'
-									: 'bg-transparent border-transparent text-[#A8A29E]/60 dark:text-[#57534E]'}"
+									: 'bg-[#F7F6F3]/60 dark:bg-[#141413]/60 border-transparent text-[#57534E] dark:text-[#A8A29E]'}"
 					>
 						<span class="font-mono text-xs font-medium">{cell.day}</span>
 						{#if ev.tasks.length > 0 || ev.schedule.length > 0}
@@ -187,12 +191,12 @@
 		<!-- Selected Day Panel -->
 		<aside class="lg:col-span-4 surface-card p-6 space-y-6">
 			<div>
-				<p class="text-xs font-semibold uppercase tracking-wider text-[#57534E] dark:text-[#A8A29E]">Tanggal Dipilih</p>
+				<p class="text-xs font-semibold text-[#57534E] dark:text-[#A8A29E]">Tanggal Dipilih</p>
 				<h3 class="font-heading text-base font-bold text-[#1C1917] dark:text-[#F2F0EB] mt-1">{formatLong(selectedDay)}</h3>
 			</div>
 
 			<div class="space-y-3">
-				<h4 class="text-xs font-semibold uppercase tracking-wider text-[#57534E] dark:text-[#A8A29E]">
+				<h4 class="text-xs font-semibold text-[#57534E] dark:text-[#A8A29E]">
 					Tenggat Tugas ({selectedEvents.tasks.length})
 				</h4>
 				{#if selectedEvents.tasks.length === 0}
@@ -204,11 +208,12 @@
 								<Checkbox.Root
 									checked={task.completed}
 									onCheckedChange={() => appStore.toggleTask(task.id)}
-									class="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border cursor-pointer data-[state=checked]:bg-[#0F5132] data-[state=checked]:border-[#0F5132] border-[#A8A29E]"
+									class="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border data-[state=checked]:bg-[#0F5132] data-[state=checked]:border-[#0F5132] border-[#A8A29E]"
+									aria-label={`Tandai tugas ${task.title} selesai`}
 								>
 									{#snippet children({ checked })}
 										{#if checked}
-											<Check class="w-3 h-3 text-white stroke-[3]" />
+											<Check class="w-3 h-3 text-white stroke-[3]" aria-hidden="true" />
 										{/if}
 									{/snippet}
 								</Checkbox.Root>
@@ -225,7 +230,7 @@
 			</div>
 
 			<div class="space-y-3 pt-4 border-t border-[#E5E2DC] dark:border-[#2E2C28]">
-				<h4 class="text-xs font-semibold uppercase tracking-wider text-[#57534E] dark:text-[#A8A29E]">
+				<h4 class="text-xs font-semibold text-[#57534E] dark:text-[#A8A29E]">
 					Jadwal Harian ({selectedEvents.schedule.length})
 				</h4>
 				{#if selectedEvents.schedule.length === 0}

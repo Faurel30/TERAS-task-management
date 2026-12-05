@@ -1,15 +1,22 @@
 <script lang="ts">
-	import { appStore, getTodayStr, type Difficulty, type Task } from '$lib/stores/app.svelte';
-	import { AlertDialog, Checkbox, Tabs } from 'bits-ui';
+	import { appStore, getTodayStr, motionDuration, type Difficulty, type Task } from '$lib/stores/app.svelte';
+	import { AlertDialog, Checkbox, Dialog, Tabs } from 'bits-ui';
 	import { fade } from 'svelte/transition';
 	import { flip } from 'svelte/animate';
-	import { ArrowRight, Check, Plus, Search, Trash2 } from '@lucide/svelte';
+	import { Check, Image, Plus, Search, Share2, Trash2, Upload, X } from '@lucide/svelte';
 
 	const today = getTodayStr();
 	let activeTab = $state<'all' | 'active' | 'completed'>('all');
 	let searchQuery = $state('');
 	let difficultyFilter = $state<Difficulty | 'all'>('all');
 	let pendingDelete = $state<Task | null>(null);
+	let proofTaskId = $state<string | null>(null);
+	let uploadingProof = $state(false);
+	let proofError = $state('');
+
+	let proofTask = $derived(
+		proofTaskId ? appStore.tasks.find((t) => t.id === proofTaskId) ?? null : null
+	);
 
 	let totalTasks = $derived(appStore.tasks.length);
 	let completedTasks = $derived(appStore.tasks.filter((t) => t.completed).length);
@@ -76,6 +83,33 @@
 		activeTab = 'all';
 	}
 
+	async function handleProofUpload(e: Event) {
+		const input = e.currentTarget as HTMLInputElement;
+		const file = input.files?.[0];
+		if (!file || !proofTaskId) return;
+
+		proofError = '';
+		uploadingProof = true;
+		const res = await appStore.uploadTaskProof(proofTaskId, file);
+		uploadingProof = false;
+		input.value = '';
+
+		if (!res.ok) {
+			proofError = res.error ?? 'Gagal mengunggah bukti.';
+		}
+	}
+
+	async function handleRemoveProof() {
+		if (!proofTaskId) return;
+		proofError = '';
+		uploadingProof = true;
+		const res = await appStore.removeTaskProof(proofTaskId);
+		uploadingProof = false;
+		if (!res.ok) {
+			proofError = res.error ?? 'Gagal menghapus bukti.';
+		}
+	}
+
 	const formattedToday = new Date().toLocaleDateString('id-ID', {
 		weekday: 'long',
 		day: 'numeric',
@@ -84,7 +118,11 @@
 	});
 </script>
 
-<div class="space-y-8" in:fade={{ duration: 180 }}>
+<svelte:head>
+	<title>Ringkasan - Teras</title>
+</svelte:head>
+
+<div class="space-y-8" in:fade={{ duration: motionDuration(180) }}>
 	<!-- Header -->
 	<header class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#E5E2DC] dark:border-[#2E2C28]">
 		<div>
@@ -95,9 +133,9 @@
 		</div>
 		<a
 			href="/add-task"
-			class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md text-sm font-semibold text-white bg-[#0F5132] hover:bg-[#0B3D26] transition-colors self-start sm:self-auto"
+			class="inline-flex items-center justify-center gap-2 min-h-11 px-4 py-2.5 rounded-md text-sm font-semibold text-white bg-[#0F5132] hover:bg-[#0B3D26] active:bg-[#082E1C] transition-colors self-start sm:self-auto"
 		>
-			<Plus class="w-4 h-4" />
+			<Plus class="w-4 h-4" aria-hidden="true" />
 			<span>Tambah Tugas</span>
 		</a>
 	</header>
@@ -108,7 +146,7 @@
 		<div class="md:col-span-7 p-6 space-y-4">
 			<div class="flex items-baseline justify-between gap-4">
 				<div>
-					<p class="text-xs font-semibold uppercase tracking-wider text-[#57534E] dark:text-[#A8A29E]">
+					<p class="text-xs font-semibold text-[#57534E] dark:text-[#A8A29E]">
 						Progres Penyelesaian Tugas
 					</p>
 					<div class="flex items-baseline gap-3 mt-1">
@@ -137,15 +175,14 @@
 		<!-- Secondary Focus: Next Schedule Item Today -->
 		<div class="md:col-span-5 p-6 flex flex-col justify-between gap-4">
 			<div class="flex items-center justify-between">
-				<p class="text-xs font-semibold uppercase tracking-wider text-[#57534E] dark:text-[#A8A29E]">
+				<p class="text-xs font-semibold text-[#57534E] dark:text-[#A8A29E]">
 					Agenda Hari Ini ({todaySchedule.length})
 				</p>
 				<a
 					href="/schedule"
-					class="inline-flex items-center gap-1 text-xs font-semibold text-[#0F5132] dark:text-[#75D1A1] hover:underline"
+					class="text-xs font-semibold text-[#0F5132] dark:text-[#75D1A1] hover:underline"
 				>
-					<span>Kelola jadwal</span>
-					<ArrowRight class="w-3.5 h-3.5" />
+					Kelola jadwal
 				</a>
 			</div>
 
@@ -179,12 +216,14 @@
 					<h2 class="font-heading text-lg font-bold text-[#1C1917] dark:text-[#F2F0EB]">Daftar Tugas Kuliah</h2>
 
 					<div class="relative w-full sm:w-64">
-						<Search class="w-4 h-4 text-[#57534E] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+						<label for="task-search" class="sr-only">Cari judul atau mata kuliah</label>
+						<Search class="w-4 h-4 text-[#57534E] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
 						<input
+							id="task-search"
 							type="text"
 							bind:value={searchQuery}
 							placeholder="Cari judul atau mata kuliah..."
-							class="w-full pl-9 pr-3 py-2 text-sm rounded-md bg-[#F7F6F3] dark:bg-[#141413] border border-[#E5E2DC] dark:border-[#2E2C28] focus:border-[#0F5132] focus:outline-none"
+							class="w-full pl-9 pr-3 py-2 text-sm rounded-md bg-[#F7F6F3] dark:bg-[#141413] border border-[#E5E2DC] dark:border-[#2E2C28] focus-visible:border-[#0F5132] focus-visible:ring-2 focus-visible:ring-[#0F5132]/30 dark:focus-visible:border-[#75D1A1] dark:focus-visible:ring-[#75D1A1]/30"
 						/>
 					</div>
 				</div>
@@ -203,12 +242,12 @@
 						</Tabs.List>
 					</Tabs.Root>
 
-					<div class="flex items-center gap-1.5">
+					<div class="flex flex-wrap items-center gap-1.5">
 						{#each [{ value: 'all', label: 'Semua tingkat' }, { value: 'easy', label: 'Mudah' }, { value: 'medium', label: 'Sedang' }, { value: 'hard', label: 'Sulit' }] as f}
 							<button
 								type="button"
 								onclick={() => (difficultyFilter = f.value as Difficulty | 'all')}
-								class="px-2.5 py-1 rounded text-xs font-medium border transition-colors cursor-pointer {difficultyFilter === f.value
+								class="min-h-11 sm:min-h-8 px-3 sm:px-2.5 py-1 rounded text-xs font-medium border transition-colors {difficultyFilter === f.value
 									? 'bg-[#1C1917] text-white border-[#1C1917] dark:bg-[#F2F0EB] dark:text-[#1C1917] dark:border-[#F2F0EB]'
 									: 'bg-transparent text-[#57534E] dark:text-[#A8A29E] border-[#E5E2DC] dark:border-[#2E2C28] hover:border-[#1C1917] dark:hover:border-[#A8A29E]'}"
 							>
@@ -234,9 +273,9 @@
 						{#if totalTasks === 0}
 							<a
 								href="/add-task"
-								class="inline-flex items-center gap-2 px-4 py-2 rounded-md text-sm font-semibold text-white bg-[#0F5132] hover:bg-[#0B3D26]"
+								class="inline-flex items-center gap-2 min-h-11 px-4 py-2 rounded-md text-sm font-semibold text-white bg-[#0F5132] hover:bg-[#0B3D26]"
 							>
-								<Plus class="w-4 h-4" />
+								<Plus class="w-4 h-4" aria-hidden="true" />
 								<span>Tambah Tugas Pertama</span>
 							</a>
 						{:else}
@@ -256,18 +295,18 @@
 						{@const meta = diffMeta[task.difficulty]}
 						{@const due = formatDueText(task.dueDate)}
 						<div
-							animate:flip={{ duration: 200 }}
+							animate:flip={{ duration: motionDuration(200) }}
 							class="group flex items-start gap-4 px-6 py-4 hover:bg-[#FAF9F6] dark:hover:bg-[#23221F] transition-colors"
 						>
 							<Checkbox.Root
 								checked={task.completed}
 								onCheckedChange={() => appStore.toggleTask(task.id)}
-								class="mt-1 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded border transition-colors cursor-pointer data-[state=checked]:bg-[#0F5132] data-[state=checked]:border-[#0F5132] border-[#A8A29E] dark:border-[#57534E] hover:border-[#0F5132]"
+								class="mt-1 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded border transition-colors data-[state=checked]:bg-[#0F5132] data-[state=checked]:border-[#0F5132] border-[#A8A29E] dark:border-[#57534E] hover:border-[#0F5132]"
 								aria-label="Tandai tugas selesai"
 							>
 								{#snippet children({ checked })}
 									{#if checked}
-										<Check class="w-3 h-3 text-white stroke-[3]" />
+										<Check class="w-3 h-3 text-white stroke-[3]" aria-hidden="true" />
 									{/if}
 								{/snippet}
 							</Checkbox.Root>
@@ -294,16 +333,43 @@
 										{meta.label}
 									</span>
 								</div>
+
+								{#if task.completed}
+									<div class="flex flex-wrap items-center gap-2 mt-3 pt-2.5 border-t border-[#E5E2DC]/70 dark:border-[#2E2C28]">
+										<button
+											type="button"
+											onclick={() => appStore.toggleTaskShared(task.id)}
+											class="inline-flex items-center gap-1.5 min-h-9 px-2.5 py-1 rounded text-xs font-medium border transition-colors {task.isShared
+												? 'bg-[#ECF4EF] dark:bg-[#192B22] border-[#0F5132]/40 text-[#0F5132] dark:text-[#75D1A1]'
+												: 'border-[#E5E2DC] dark:border-[#2E2C28] text-[#57534E] dark:text-[#A8A29E] hover:border-[#1C1917] dark:hover:border-[#A8A29E]'}"
+										>
+											<Share2 class="w-3.5 h-3.5" aria-hidden="true" />
+											<span>{task.isShared ? 'Dibagikan ke teman' : 'Bagikan ke teman'}</span>
+										</button>
+
+										<button
+											type="button"
+											onclick={() => {
+												proofError = '';
+												proofTaskId = task.id;
+											}}
+											class="inline-flex items-center gap-1.5 min-h-9 px-2.5 py-1 rounded text-xs font-medium border border-[#E5E2DC] dark:border-[#2E2C28] text-[#57534E] dark:text-[#A8A29E] hover:border-[#1C1917] dark:hover:border-[#A8A29E] transition-colors"
+										>
+											<Image class="w-3.5 h-3.5" aria-hidden="true" />
+											<span>{task.proofImageUrl ? 'Lihat / Ubah bukti' : 'Lampirkan bukti'}</span>
+										</button>
+									</div>
+								{/if}
 							</div>
 
 							<button
 								type="button"
 								onclick={() => (pendingDelete = task)}
-								class="opacity-70 lg:opacity-0 group-hover:opacity-100 focus:opacity-100 p-1.5 rounded text-[#57534E] hover:text-[#B42318] transition-all cursor-pointer"
+								class="opacity-70 lg:opacity-0 group-hover:opacity-100 focus:opacity-100 min-h-11 min-w-11 sm:min-h-8 sm:min-w-8 inline-flex items-center justify-center rounded text-[#57534E] hover:text-[#B42318] transition-all"
 								title="Hapus tugas"
 								aria-label="Hapus tugas"
 							>
-								<Trash2 class="w-4 h-4" />
+								<Trash2 class="w-4 h-4" aria-hidden="true" />
 							</button>
 						</div>
 					{/each}
@@ -404,4 +470,102 @@
 			</AlertDialog.Content>
 		</AlertDialog.Portal>
 	</AlertDialog.Root>
+
+	<!-- Proof Upload & Preview Dialog -->
+	<Dialog.Root
+		open={proofTask !== null}
+		onOpenChange={(open) => {
+			if (!open) {
+				proofTaskId = null;
+				proofError = '';
+			}
+		}}
+	>
+		<Dialog.Portal>
+			<Dialog.Overlay class="fixed inset-0 z-50 bg-black/45" />
+			<Dialog.Content class="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-lg bg-[#FFFFFF] dark:bg-[#1D1C1A] border border-[#E5E2DC] dark:border-[#2E2C28] p-6 shadow-xl">
+				{#if proofTask}
+					<div class="flex items-start justify-between gap-4 mb-4">
+						<div class="min-w-0">
+							<Dialog.Title class="font-heading text-lg font-bold text-[#1C1917] dark:text-[#F2F0EB]">
+								Bukti Pengerjaan Tugas
+							</Dialog.Title>
+							<Dialog.Description class="text-xs text-[#57534E] dark:text-[#A8A29E] mt-0.5 truncate">
+								{proofTask.title}
+							</Dialog.Description>
+						</div>
+						<Dialog.Close
+							class="min-h-11 min-w-11 -mr-2 -mt-2 inline-flex items-center justify-center rounded text-[#57534E] hover:text-[#1C1917] dark:hover:text-[#F2F0EB]"
+							aria-label="Tutup dialog"
+						>
+							<X class="w-5 h-5" aria-hidden="true" />
+						</Dialog.Close>
+					</div>
+
+					<div class="space-y-4">
+						{#if proofTask.proofImageUrl}
+							<div class="rounded-md overflow-hidden border border-[#E5E2DC] dark:border-[#2E2C28] bg-[#F7F6F3] dark:bg-[#141413]">
+								<img
+									src={proofTask.proofImageUrl}
+									alt={`Bukti pengerjaan ${proofTask.title}`}
+									width="640"
+									height="360"
+									class="w-full max-h-72 object-contain"
+								/>
+							</div>
+						{:else}
+							<div class="rounded-md border border-dashed border-[#D6D3CD] dark:border-[#3A3834] p-8 text-center space-y-1.5">
+								<p class="text-sm font-medium text-[#1C1917] dark:text-[#F2F0EB]">Belum ada screenshot bukti</p>
+								<p class="text-xs text-[#57534E] dark:text-[#A8A29E]">
+									Unggah gambar JPG, PNG, atau WebP (maksimal 3 MB) agar temanmu dapat melihat hasil pengerjaanmu.
+								</p>
+							</div>
+						{/if}
+
+						{#if !proofTask.isShared}
+							<p class="text-xs text-[#57534E] dark:text-[#A8A29E] bg-[#F7F6F3] dark:bg-[#141413] px-3 py-2 rounded-md">
+								Catatan: Tugas ini masih tersembunyi dari teman. Aktifkan tombol <strong>Bagikan ke teman</strong> agar temanmu dapat melihatnya di halaman Teman.
+							</p>
+						{/if}
+
+						{#if proofError}
+							<p class="text-sm text-[#B42318] bg-[#FEF3F2] dark:bg-[#2C1615] border border-[#FECDCA] dark:border-[#5C2623] rounded-md px-3.5 py-2.5">
+								{proofError}
+							</p>
+						{/if}
+
+						<div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#E5E2DC] dark:border-[#2E2C28]">
+							{#if proofTask.proofImageUrl}
+								<button
+									type="button"
+									disabled={uploadingProof}
+									onclick={handleRemoveProof}
+									class="min-h-11 px-3.5 py-2 rounded-md text-xs font-semibold text-[#B42318] border border-[#FECDCA] dark:border-[#5C2623] hover:bg-[#FEF3F2] dark:hover:bg-[#2C1615] disabled:opacity-60"
+								>
+									Hapus Bukti
+								</button>
+							{:else}
+								<div></div>
+							{/if}
+
+							<label
+								for="proof-file-input"
+								class="inline-flex items-center gap-2 min-h-11 px-4 py-2 rounded-md text-sm font-semibold text-white bg-[#0F5132] hover:bg-[#0B3D26] transition-colors {uploadingProof ? 'opacity-60 pointer-events-none' : ''}"
+							>
+								<Upload class="w-4 h-4" aria-hidden="true" />
+								<span>{uploadingProof ? 'Mengunggah...' : proofTask.proofImageUrl ? 'Ganti Gambar' : 'Unggah Screenshot'}</span>
+							</label>
+							<input
+								id="proof-file-input"
+								type="file"
+								accept="image/jpeg,image/png,image/webp"
+								onchange={handleProofUpload}
+								class="sr-only"
+							/>
+						</div>
+					</div>
+				{/if}
+			</Dialog.Content>
+		</Dialog.Portal>
+	</Dialog.Root>
 </div>

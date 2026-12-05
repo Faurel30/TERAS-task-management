@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { appStore, getTodayStr, type ScheduleItem } from '$lib/stores/app.svelte';
+	import { appStore, getTodayStr, motionDuration, type ScheduleItem } from '$lib/stores/app.svelte';
 	import { AlertDialog, Dialog } from 'bits-ui';
 	import { fade } from 'svelte/transition';
 	import { flip } from 'svelte/animate';
@@ -15,6 +15,7 @@
 	let duration = $state('60 menit');
 	let location = $state('');
 	let error = $state('');
+	let submitting = $state(false);
 
 	function buildWeekStrip() {
 		const res: { dateStr: string; dayShort: string; dayNum: number }[] = [];
@@ -51,19 +52,25 @@
 		});
 	}
 
-	function handleAdd(e: SubmitEvent) {
+	async function handleAdd(e: SubmitEvent) {
 		e.preventDefault();
 		if (!time || !activity.trim()) {
 			error = 'Waktu dan nama kegiatan wajib diisi.';
 			return;
 		}
-		appStore.addScheduleItem({
+		submitting = true;
+		const res = await appStore.addScheduleItem({
 			date: selectedDate,
 			time,
 			activity: activity.trim(),
 			duration: duration.trim() || '60 menit',
 			location: location.trim() || undefined
 		});
+		submitting = false;
+		if (!res.ok) {
+			error = res.error ?? 'Gagal menyimpan jadwal.';
+			return;
+		}
 		activity = '';
 		duration = '60 menit';
 		location = '';
@@ -79,7 +86,11 @@
 	}
 </script>
 
-<div class="space-y-8 max-w-4xl" in:fade={{ duration: 180 }}>
+<svelte:head>
+	<title>Jadwal Harian - Teras</title>
+</svelte:head>
+
+<div class="space-y-8 max-w-4xl" in:fade={{ duration: motionDuration(180) }}>
 	<header class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#E5E2DC] dark:border-[#2E2C28]">
 		<div>
 			<h1 class="font-heading text-2xl sm:text-3xl font-bold text-[#1C1917] dark:text-[#F2F0EB]">Jadwal Harian</h1>
@@ -90,9 +101,9 @@
 
 		<Dialog.Root bind:open={modalOpen}>
 			<Dialog.Trigger
-				class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md text-sm font-semibold text-white bg-[#0F5132] hover:bg-[#0B3D26] transition-colors cursor-pointer self-start sm:self-auto"
+				class="inline-flex items-center justify-center gap-2 min-h-11 px-4 py-2.5 rounded-md text-sm font-semibold text-white bg-[#0F5132] hover:bg-[#0B3D26] active:bg-[#082E1C] transition-colors self-start sm:self-auto"
 			>
-				<Plus class="w-4 h-4" />
+				<Plus class="w-4 h-4" aria-hidden="true" />
 				<span>Tambah Kegiatan</span>
 			</Dialog.Trigger>
 
@@ -106,8 +117,11 @@
 								{formatLongDate(selectedDate)}
 							</Dialog.Description>
 						</div>
-						<Dialog.Close class="p-1 rounded text-[#57534E] hover:text-[#1C1917] dark:hover:text-[#F2F0EB] cursor-pointer">
-							<X class="w-5 h-5" />
+						<Dialog.Close
+							class="min-h-11 min-w-11 -mr-2 -mt-2 inline-flex items-center justify-center rounded text-[#57534E] hover:text-[#1C1917] dark:hover:text-[#F2F0EB]"
+							aria-label="Tutup dialog"
+						>
+							<X class="w-5 h-5" aria-hidden="true" />
 						</Dialog.Close>
 					</div>
 
@@ -119,7 +133,7 @@
 									id="sched-time"
 									type="time"
 									bind:value={time}
-									class="w-full px-3 py-2 text-sm rounded-md bg-[#FFFFFF] dark:bg-[#141413] border border-[#D6D3CD] dark:border-[#3A3834] focus:border-[#0F5132] focus:outline-none"
+									class="w-full px-3 py-2 text-sm rounded-md bg-[#FFFFFF] dark:bg-[#141413] border border-[#D6D3CD] dark:border-[#3A3834] focus-visible:border-[#0F5132] focus-visible:ring-2 focus-visible:ring-[#0F5132]/30 dark:focus-visible:border-[#75D1A1] dark:focus-visible:ring-[#75D1A1]/30"
 								/>
 							</div>
 							<div class="space-y-1.5">
@@ -129,7 +143,7 @@
 									type="text"
 									bind:value={duration}
 									placeholder="90 menit"
-									class="w-full px-3 py-2 text-sm rounded-md bg-[#FFFFFF] dark:bg-[#141413] border border-[#D6D3CD] dark:border-[#3A3834] focus:border-[#0F5132] focus:outline-none"
+									class="w-full px-3 py-2 text-sm rounded-md bg-[#FFFFFF] dark:bg-[#141413] border border-[#D6D3CD] dark:border-[#3A3834] focus-visible:border-[#0F5132] focus-visible:ring-2 focus-visible:ring-[#0F5132]/30 dark:focus-visible:border-[#75D1A1] dark:focus-visible:ring-[#75D1A1]/30"
 								/>
 							</div>
 						</div>
@@ -141,7 +155,7 @@
 								type="text"
 								bind:value={activity}
 								placeholder="Contoh: Kuliah Pengantar Ilmu Politik"
-								class="w-full px-3 py-2 text-sm rounded-md bg-[#FFFFFF] dark:bg-[#141413] border border-[#D6D3CD] dark:border-[#3A3834] focus:border-[#0F5132] focus:outline-none"
+								class="w-full px-3 py-2 text-sm rounded-md bg-[#FFFFFF] dark:bg-[#141413] border border-[#D6D3CD] dark:border-[#3A3834] focus-visible:border-[#0F5132] focus-visible:ring-2 focus-visible:ring-[#0F5132]/30 dark:focus-visible:border-[#75D1A1] dark:focus-visible:ring-[#75D1A1]/30"
 							/>
 						</div>
 
@@ -152,7 +166,7 @@
 								type="text"
 								bind:value={location}
 								placeholder="Contoh: Gedung A, Ruang 108 atau Daring"
-								class="w-full px-3 py-2 text-sm rounded-md bg-[#FFFFFF] dark:bg-[#141413] border border-[#D6D3CD] dark:border-[#3A3834] focus:border-[#0F5132] focus:outline-none"
+								class="w-full px-3 py-2 text-sm rounded-md bg-[#FFFFFF] dark:bg-[#141413] border border-[#D6D3CD] dark:border-[#3A3834] focus-visible:border-[#0F5132] focus-visible:ring-2 focus-visible:ring-[#0F5132]/30 dark:focus-visible:border-[#75D1A1] dark:focus-visible:ring-[#75D1A1]/30"
 							/>
 						</div>
 
@@ -166,9 +180,10 @@
 							</Dialog.Close>
 							<button
 								type="submit"
-								class="px-4 py-2 rounded-md text-sm font-semibold text-white bg-[#0F5132] hover:bg-[#0B3D26] cursor-pointer"
+								disabled={submitting}
+								class="px-4 py-2 rounded-md text-sm font-semibold text-white bg-[#0F5132] hover:bg-[#0B3D26] disabled:opacity-60"
 							>
-								Simpan Jadwal
+								{submitting ? 'Menyimpan...' : 'Simpan Jadwal'}
 							</button>
 						</div>
 					</form>
@@ -202,10 +217,12 @@
 		</div>
 
 		<div class="sm:border-l border-[#E5E2DC] dark:border-[#2E2C28] sm:pl-4">
+			<label for="schedule-date-picker" class="sr-only">Pilih tanggal jadwal</label>
 			<input
+				id="schedule-date-picker"
 				type="date"
 				bind:value={selectedDate}
-				class="w-full sm:w-auto text-sm px-3 py-2 rounded-md bg-[#F7F6F3] dark:bg-[#141413] border border-[#E5E2DC] dark:border-[#2E2C28] focus:border-[#0F5132] focus:outline-none"
+				class="w-full sm:w-auto text-sm px-3 py-2 rounded-md bg-[#F7F6F3] dark:bg-[#141413] border border-[#E5E2DC] dark:border-[#2E2C28] focus-visible:border-[#0F5132] focus-visible:ring-2 focus-visible:ring-[#0F5132]/30 dark:focus-visible:border-[#75D1A1] dark:focus-visible:ring-[#75D1A1]/30"
 			/>
 		</div>
 	</div>
@@ -238,9 +255,9 @@
 					<button
 						type="button"
 						onclick={() => (modalOpen = true)}
-						class="inline-flex items-center gap-2 px-4 py-2 rounded-md text-sm font-semibold text-white bg-[#0F5132] hover:bg-[#0B3D26] cursor-pointer"
+						class="inline-flex items-center gap-2 min-h-11 px-4 py-2 rounded-md text-sm font-semibold text-white bg-[#0F5132] hover:bg-[#0B3D26]"
 					>
-						<Plus class="w-4 h-4" />
+						<Plus class="w-4 h-4" aria-hidden="true" />
 						<span>Tambah Kegiatan</span>
 					</button>
 				</div>
@@ -249,7 +266,7 @@
 			<div class="divide-y divide-[#E5E2DC] dark:divide-[#2E2C28]">
 				{#each filtered as item (item.id)}
 					<div
-						animate:flip={{ duration: 200 }}
+						animate:flip={{ duration: motionDuration(200) }}
 						class="group flex items-start justify-between gap-4 px-6 py-4 hover:bg-[#FAF9F6] dark:hover:bg-[#23221F] transition-colors"
 					>
 						<div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-6 min-w-0">
@@ -268,11 +285,11 @@
 						<button
 							type="button"
 							onclick={() => (pendingDelete = item)}
-							class="opacity-70 lg:opacity-0 group-hover:opacity-100 focus:opacity-100 p-1.5 rounded text-[#57534E] hover:text-[#B42318] transition-all cursor-pointer"
+							class="opacity-70 lg:opacity-0 group-hover:opacity-100 focus:opacity-100 min-h-11 min-w-11 sm:min-h-8 sm:min-w-8 inline-flex items-center justify-center rounded text-[#57534E] hover:text-[#B42318] transition-all"
 							title="Hapus kegiatan"
 							aria-label="Hapus kegiatan"
 						>
-							<Trash2 class="w-4 h-4" />
+							<Trash2 class="w-4 h-4" aria-hidden="true" />
 						</button>
 					</div>
 				{/each}

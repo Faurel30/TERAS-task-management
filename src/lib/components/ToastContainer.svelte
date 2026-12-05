@@ -1,23 +1,27 @@
 <script lang="ts">
-	import { appStore } from '$lib/stores/app.svelte';
+	import { appStore, motionDuration } from '$lib/stores/app.svelte';
 	import { fly, fade } from 'svelte/transition';
 	import { Check, Info, AlertCircle, X } from '@lucide/svelte';
 </script>
 
-<div class="fixed bottom-6 right-6 z-[100] flex flex-col gap-2 max-w-sm w-[calc(100vw-3rem)] pointer-events-none">
+<div
+	role="status"
+	aria-live="polite"
+	class="fixed bottom-6 right-6 z-[100] flex flex-col gap-2 max-w-sm w-[calc(100vw-3rem)] pointer-events-none"
+>
 	{#each appStore.toasts as toast (toast.id)}
 		<div
-			in:fly={{ y: 12, duration: 200 }}
-			out:fade={{ duration: 150 }}
+			in:fly={{ y: 12, duration: motionDuration(200) }}
+			out:fade={{ duration: motionDuration(150) }}
 			class="pointer-events-auto flex items-start gap-3 rounded-lg p-4 bg-[#1C1917] text-[#F7F6F3] dark:bg-[#F2F0EB] dark:text-[#1C1917] border border-[#2E2C28] dark:border-[#D6D3CD] shadow-lg"
 		>
 			<div class="mt-0.5 shrink-0">
 				{#if toast.type === 'success'}
-					<Check class="w-4 h-4 text-[#4ADE80] dark:text-[#0F5132]" />
+					<Check class="w-4 h-4 text-[#4ADE80] dark:text-[#0F5132]" aria-hidden="true" />
 				{:else if toast.type === 'warning'}
-					<AlertCircle class="w-4 h-4 text-[#FBBF24] dark:text-[#B54708]" />
+					<AlertCircle class="w-4 h-4 text-[#FBBF24] dark:text-[#B54708]" aria-hidden="true" />
 				{:else}
-					<Info class="w-4 h-4 text-[#A8A29E] dark:text-[#57534E]" />
+					<Info class="w-4 h-4 text-[#A8A29E] dark:text-[#57534E]" aria-hidden="true" />
 				{/if}
 			</div>
 			<div class="flex-1 min-w-0">
@@ -29,10 +33,10 @@
 			<button
 				type="button"
 				onclick={() => appStore.dismissToast(toast.id)}
-				class="p-1 rounded opacity-70 hover:opacity-100 transition-opacity cursor-pointer"
+				class="min-h-11 min-w-11 -mr-2 -my-2 inline-flex items-center justify-center rounded opacity-70 hover:opacity-100 transition-opacity"
 				aria-label="Tutup notifikasi"
 			>
-				<X class="w-4 h-4" />
+				<X class="w-4 h-4" aria-hidden="true" />
 			</button>
 		</div>
 	{/each}

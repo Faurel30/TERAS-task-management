@@ -5,10 +5,22 @@
 	import { appStore } from '$lib/stores/app.svelte';
 	import ToastContainer from '$lib/components/ToastContainer.svelte';
 
-	let { children }: { children: Snippet } = $props();
+	let {
+		data,
+		children
+	}: {
+		data: {
+			supabaseConfigured: boolean;
+			sessionUser: { id: string; email: string } | null;
+		};
+		children: Snippet;
+	} = $props();
 
 	onMount(() => {
-		appStore.init();
+		appStore.init({
+			supabaseConfigured: data.supabaseConfigured,
+			sessionUser: data.sessionUser
+		});
 	});
 </script>
 

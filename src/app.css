@@ -47,6 +47,44 @@
 		background-color: #141413;
 		color: #F2F0EB;
 	}
+
+	a[href],
+	button:not(:disabled),
+	summary,
+	select:not(:disabled),
+	label[for],
+	input[type='checkbox']:not(:disabled),
+	input[type='radio']:not(:disabled),
+	[role='button']:not([aria-disabled='true']),
+	[role='tab']:not([aria-disabled='true']),
+	[role='switch']:not([aria-disabled='true']) {
+		cursor: pointer;
+	}
+
+	:disabled,
+	[aria-disabled='true'] {
+		cursor: not-allowed;
+	}
+
+	:focus-visible {
+		outline: 2px solid #0F5132;
+		outline-offset: 2px;
+	}
+
+	.dark :focus-visible {
+		outline-color: #75D1A1;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
 }
 
 .surface-card {
@@ -76,4 +114,27 @@
 
 .dark ::-webkit-scrollbar-thumb {
 	background-color: #3A3834;
+}
+
+@keyframes terasSlideDown {
+	from {
+		opacity: 0;
+		transform: translateY(-16px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+.slide-down-1 {
+	animation: terasSlideDown 550ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.slide-down-2 {
+	animation: terasSlideDown 550ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+}
+
+.slide-down-3 {
+	animation: terasSlideDown 550ms cubic-bezier(0.22, 1, 0.36, 1) 240ms both;
 }
