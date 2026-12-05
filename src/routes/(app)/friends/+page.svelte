@@ -205,7 +205,7 @@
 		<!-- Top Asymmetric Strip: Kode Teman (5) + Tambah Teman (7) -->
 		<section class="surface-card grid md:grid-cols-12 divide-y md:divide-y-0 md:divide-x divide-[#E5E2DC] dark:divide-[#2E2C28]">
 			<div class="md:col-span-5 p-6 space-y-3">
-				<p class="text-xs font-semibold text-[#57534E] dark:text-[#A8A29E]">Kode Temanmu</p>
+				<p class="text-xs font-semibold text-[#57534E] dark:text-[#A8A29E]">Kode Milikmu</p>
 				<div class="flex items-center justify-between gap-3 rounded-md border border-[#E5E2DC] dark:border-[#2E2C28] bg-[#F7F6F3] dark:bg-[#141413] px-3.5 py-2.5">
 					<span class="font-mono text-base font-bold tracking-wide text-[#1C1917] dark:text-[#F2F0EB]">
 						{myFriendCode || appStore.friendCode || '...'}
@@ -286,7 +286,7 @@
 						<div class="surface-card p-12 text-center space-y-2">
 							<p class="text-[15px] font-semibold text-[#1C1917] dark:text-[#F2F0EB]">Belum ada teman terhubung</p>
 							<p class="text-sm text-[#57534E] dark:text-[#A8A29E] max-w-md mx-auto">
-								Salin kode temanmu di atas lalu kirim ke teman kuliahmu, atau masukkan kode milik mereka untuk mulai saling menyemangati.
+								Salin kode milikmu di atas lalu kirim ke teman kuliahmu, atau masukkan kode milik mereka untuk mulai saling menyemangati.
 							</p>
 						</div>
 					{:else}

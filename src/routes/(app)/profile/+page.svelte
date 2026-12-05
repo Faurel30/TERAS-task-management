@@ -186,7 +186,7 @@
 			</div>
 
 			<div class="pt-4 border-t border-[#E5E2DC] dark:border-[#2E2C28] space-y-2">
-				<p class="text-xs font-semibold text-[#57534E] dark:text-[#A8A29E]">Kode Temanmu</p>
+				<p class="text-xs font-semibold text-[#57534E] dark:text-[#A8A29E]">Kode Milikmu</p>
 				<div class="flex items-center justify-between gap-2 rounded-md border border-[#E5E2DC] dark:border-[#2E2C28] bg-[#F7F6F3] dark:bg-[#141413] px-3 py-2">
 					<span class="font-mono text-sm font-semibold text-[#1C1917] dark:text-[#F2F0EB]">
 						{appStore.friendCode || 'Belum tersedia'}
