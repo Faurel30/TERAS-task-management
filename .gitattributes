@@ -5,6 +5,9 @@
 # Images & Graphics
 # ---------------------------------------------------------------------------
 *.png                filter=lfs diff=lfs merge=lfs -text
+teras.png            !filter !diff !merge -text
+static/teras.png     !filter !diff !merge -text
+src/lib/assets/teras.png !filter !diff !merge -text
 *.jpg                filter=lfs diff=lfs merge=lfs -text
 *.jpeg               filter=lfs diff=lfs merge=lfs -text
 *.gif                filter=lfs diff=lfs merge=lfs -text

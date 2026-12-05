@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { appStore, getTodayStr, motionDuration } from '$lib/stores/app.svelte';
+	import terasLogo from '$lib/assets/teras.png';
 	import { fade } from 'svelte/transition';
 	import { Eye, EyeOff, Moon, Sun } from '@lucide/svelte';
 
@@ -55,7 +56,7 @@
 	<div class="hidden lg:flex lg:col-span-6 xl:col-span-7 flex-col justify-between p-12 xl:p-16 bg-[#1C1917] text-[#F7F6F3] border-r border-[#2E2C28]">
 		<div>
 			<div class="flex items-center gap-3">
-				<img src="/teras.png" alt="Logo Teras" width="32" height="32" class="w-8 h-8 rounded-md object-cover shrink-0" />
+				<img src={terasLogo} alt="Logo Teras" width="32" height="32" class="w-8 h-8 rounded-md object-cover shrink-0" />
 				<div class="flex items-baseline gap-2.5">
 					<span class="font-heading text-xl font-extrabold tracking-tight text-white">Teras</span>
 					<span class="text-xs text-[#A8A29E]">Catatan Tugas & Jadwal Kuliah</span>

@@ -3,6 +3,7 @@
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { appStore } from '$lib/stores/app.svelte';
+	import terasLogo from '$lib/assets/teras.png';
 	import { Dialog, Switch } from 'bits-ui';
 	import {
 		LayoutDashboard,
@@ -47,7 +48,7 @@
 		<!-- Brand -->
 		<div class="px-6 py-5 border-b border-[#E5E2DC] dark:border-[#2E2C28]">
 			<a href="/dashboard" class="flex items-center gap-3">
-				<img src="/teras.png" alt="Logo Teras" width="32" height="32" class="w-8 h-8 rounded-md object-cover shrink-0" />
+				<img src={terasLogo} alt="Logo Teras" width="32" height="32" class="w-8 h-8 rounded-md object-cover shrink-0" />
 				<div class="min-w-0">
 					<span class="font-heading text-lg font-extrabold tracking-tight text-[#1C1917] dark:text-[#F2F0EB] block leading-tight">Teras</span>
 					<span class="text-[11px] font-medium text-[#57534E] dark:text-[#A8A29E] block leading-tight mt-0.5">Catatan Kuliah</span>
@@ -148,7 +149,7 @@
 		<!-- Mobile Top Bar -->
 		<header class="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 h-16 bg-[#FFFFFF] dark:bg-[#1A1917] border-b border-[#E5E2DC] dark:border-[#2E2C28]">
 			<a href="/dashboard" class="flex items-center gap-2.5 font-heading text-lg font-extrabold tracking-tight text-[#1C1917] dark:text-[#F2F0EB]">
-				<img src="/teras.png" alt="Logo Teras" width="28" height="28" class="w-7 h-7 rounded-md object-cover shrink-0" />
+				<img src={terasLogo} alt="Logo Teras" width="28" height="28" class="w-7 h-7 rounded-md object-cover shrink-0" />
 				<span>Teras</span>
 			</a>
 
