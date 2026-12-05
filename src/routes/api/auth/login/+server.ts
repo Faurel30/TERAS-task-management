@@ -5,7 +5,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 	if (!locals.supabaseConfigured || !locals.supabase) {
 		return json(
 			{
-				error: 'Supabase belum dikonfigurasi. Isi PUBLIC_SUPABASE_URL dan PUBLIC_SUPABASE_ANON_KEY di file .env.'
+				error: 'Layanan server sedang tidak tersedia. Silakan coba lagi beberapa saat.'
 			},
 			{ status: 503 }
 		);

@@ -206,13 +206,6 @@
 					Bagikan kode ini ke temanmu agar mereka bisa mengirim permintaan pertemanan.
 				</p>
 			</div>
-
-			<div class="pt-4 border-t border-[#E5E2DC] dark:border-[#2E2C28] text-xs text-[#57534E] dark:text-[#A8A29E]">
-				Status penyimpanan:
-				<strong class="text-[#1C1917] dark:text-[#F2F0EB] font-semibold">
-					{appStore.supabaseConfigured ? 'Terhubung ke Supabase' : 'Mode Lokal Browser'}
-				</strong>
-			</div>
 		</aside>
 	</div>
 </div>

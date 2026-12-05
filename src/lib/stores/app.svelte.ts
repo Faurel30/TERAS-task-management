@@ -521,7 +521,7 @@ class AppStore {
 
 	async uploadTaskProof(id: string, file: File): Promise<{ ok: boolean; error?: string }> {
 		if (!this.supabaseConfigured) {
-			return { ok: false, error: 'Unggah bukti membutuhkan koneksi Supabase.' };
+			return { ok: false, error: 'Layanan unggah bukti sedang tidak tersedia.' };
 		}
 
 		const formData = new FormData();

@@ -195,10 +195,10 @@
 	{#if !appStore.supabaseConfigured}
 		<div class="surface-card p-8 text-center space-y-2">
 			<p class="text-[15px] font-semibold text-[#1C1917] dark:text-[#F2F0EB]">
-				Fitur pertemanan membutuhkan koneksi Supabase
+				Layanan pertemanan sedang tidak tersedia
 			</p>
 			<p class="text-sm text-[#57534E] dark:text-[#A8A29E]">
-				Hubungkan project Supabase di file .env terlebih dahulu untuk menambah teman dan berbagi progres tugas.
+				Silakan coba lagi beberapa saat.
 			</p>
 		</div>
 	{:else}
