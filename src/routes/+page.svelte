@@ -237,7 +237,7 @@
 							Selamat datang kembali, {greetingName}
 						</h1>
 						<p class="text-[15px] text-[#57534E] dark:text-[#A8A29E]">
-							Sesi akunmu masih aktif{appStore.email ? ` (${appStore.email})` : ''}. Lanjutkan ke ruang belajarmu kapan saja.
+							Masuk kembali, kerjakan dan selesaikan tugasmu kapan saja.
 						</p>
 					</div>
 
