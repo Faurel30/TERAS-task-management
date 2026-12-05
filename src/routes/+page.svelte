@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { browser } from '$app/environment';
+	import { browser, dev } from '$app/environment';
 	import { goto } from '$app/navigation';
 	import { appStore, getTodayStr, motionDuration } from '$lib/stores/app.svelte';
 	import terasLogo from '$lib/assets/teras.png';
 	import { fade } from 'svelte/transition';
-	import { Eye, EyeOff, Moon, Sun } from '@lucide/svelte';
+	import { Eye, EyeOff, LogOut, Moon, Sun } from '@lucide/svelte';
 
 	const today = getTodayStr();
 	let email = $state('');
@@ -13,6 +13,14 @@
 	let showPassword = $state(false);
 	let error = $state('');
 	let submitting = $state(false);
+
+	// Tampilan sesi aktif hanya dipakai saat aplikasi sudah di-hosting (production)
+	let hasHostedSession = $derived(!dev && appStore.isLoggedIn);
+	let greetingName = $derived((appStore.username || 'Mahasiswa').split(' ')[0]);
+
+	async function handleLogout() {
+		await appStore.logout();
+	}
 
 	let showIntro = $state(
 		browser
@@ -222,79 +230,110 @@
 		</div>
 
 		<div class="w-full max-w-md mx-auto my-auto py-8" in:fade={{ duration: motionDuration(200) }}>
-			<div class="mb-8 space-y-2">
-				<h1 class="font-heading text-2xl sm:text-3xl font-bold text-[#1C1917] dark:text-[#F2F0EB]">
-					Masuk ke Teras
-				</h1>
-				<p class="text-[15px] text-[#57534E] dark:text-[#A8A29E]">
-					Lanjutkan pencatatan tugas kuliah dan agenda belajarmu.
-				</p>
-			</div>
+			{#if hasHostedSession}
+				<div class="space-y-6">
+					<div class="space-y-2">
+						<h1 class="font-heading text-2xl sm:text-3xl font-bold text-[#1C1917] dark:text-[#F2F0EB]">
+							Selamat datang kembali, {greetingName}
+						</h1>
+						<p class="text-[15px] text-[#57534E] dark:text-[#A8A29E]">
+							Sesi akunmu masih aktif{appStore.email ? ` (${appStore.email})` : ''}. Lanjutkan ke ruang belajarmu kapan saja.
+						</p>
+					</div>
 
-			<form onsubmit={handleSubmit} class="space-y-4">
-				<div class="space-y-2">
-					<label for="login-email" class="block text-sm font-medium text-[#1C1917] dark:text-[#F2F0EB]">
-						Alamat Email
-					</label>
-					<input
-						id="login-email"
-						name="email"
-						type="email"
-						autocomplete="email"
-						bind:value={email}
-						placeholder="Masukkan email"
-						class="w-full px-3.5 py-2.5 text-[15px] rounded-md bg-[#FFFFFF] dark:bg-[#1D1C1A] border border-[#D6D3CD] dark:border-[#3A3834] focus-visible:border-[#0F5132] focus-visible:ring-2 focus-visible:ring-[#0F5132]/30 dark:focus-visible:border-[#75D1A1] dark:focus-visible:ring-[#75D1A1]/30 transition-colors"
-					/>
-				</div>
+					<div class="space-y-3 pt-2">
+						<a
+							href="/dashboard"
+							class="w-full min-h-11 inline-flex items-center justify-center py-2.5 px-4 rounded-md text-[15px] font-semibold text-white bg-[#0F5132] hover:bg-[#0B3D26] transition-colors"
+						>
+							Masuk Kembali ke Teras
+						</a>
 
-				<div class="space-y-2">
-					<label for="login-password" class="block text-sm font-medium text-[#1C1917] dark:text-[#F2F0EB]">
-						Kata Sandi
-					</label>
-					<div class="relative">
-						<input
-							id="login-password"
-							name="password"
-							type={showPassword ? 'text' : 'password'}
-							autocomplete="current-password"
-							bind:value={password}
-							placeholder="Masukkan kata sandi"
-							class="w-full pl-3.5 pr-12 py-2.5 text-[15px] rounded-md bg-[#FFFFFF] dark:bg-[#1D1C1A] border border-[#D6D3CD] dark:border-[#3A3834] focus-visible:border-[#0F5132] focus-visible:ring-2 focus-visible:ring-[#0F5132]/30 dark:focus-visible:border-[#75D1A1] dark:focus-visible:ring-[#75D1A1]/30 transition-colors"
-						/>
 						<button
 							type="button"
-							onclick={() => (showPassword = !showPassword)}
-							class="absolute right-0.5 top-1/2 -translate-y-1/2 min-h-11 min-w-11 inline-flex items-center justify-center rounded-md text-[#57534E] hover:text-[#1C1917] dark:hover:text-[#F2F0EB]"
-							aria-label="Tampilkan atau sembunyikan kata sandi"
+							onclick={handleLogout}
+							class="w-full min-h-11 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-md text-sm font-medium border border-[#D6D3CD] dark:border-[#3A3834] text-[#57534E] dark:text-[#A8A29E] hover:text-[#1C1917] dark:hover:text-[#F2F0EB] transition-colors"
 						>
-							{#if showPassword}
-								<EyeOff class="w-4 h-4" aria-hidden="true" />
-							{:else}
-								<Eye class="w-4 h-4" aria-hidden="true" />
-							{/if}
+							<LogOut class="w-4 h-4" aria-hidden="true" />
+							<span>Keluar dan ganti akun</span>
 						</button>
 					</div>
 				</div>
-
-				{#if error}
-					<p class="text-sm text-[#B42318] bg-[#FEF3F2] dark:bg-[#2C1615] border border-[#FECDCA] dark:border-[#5C2623] rounded-md px-3.5 py-2.5">
-						{error}
+			{:else}
+				<div class="mb-8 space-y-2">
+					<h1 class="font-heading text-2xl sm:text-3xl font-bold text-[#1C1917] dark:text-[#F2F0EB]">
+						Masuk ke Teras
+					</h1>
+					<p class="text-[15px] text-[#57534E] dark:text-[#A8A29E]">
+						Catat tugas kuliah dan agenda harianmu.
 					</p>
-				{/if}
+				</div>
 
-				<button
-					type="submit"
-					disabled={submitting}
-					class="w-full py-2.5 px-4 rounded-md text-[15px] font-semibold text-white bg-[#0F5132] hover:bg-[#0B3D26] disabled:opacity-60 transition-colors"
-				>
-					{submitting ? 'Memproses...' : 'Masuk'}
-				</button>
-			</form>
+				<form onsubmit={handleSubmit} class="space-y-4">
+					<div class="space-y-2">
+						<label for="login-email" class="block text-sm font-medium text-[#1C1917] dark:text-[#F2F0EB]">
+							Alamat Email
+						</label>
+						<input
+							id="login-email"
+							name="email"
+							type="email"
+							autocomplete="email"
+							bind:value={email}
+							placeholder="Masukkan email"
+							class="w-full px-3.5 py-2.5 text-[15px] rounded-md bg-[#FFFFFF] dark:bg-[#1D1C1A] border border-[#D6D3CD] dark:border-[#3A3834] focus-visible:border-[#0F5132] focus-visible:ring-2 focus-visible:ring-[#0F5132]/30 dark:focus-visible:border-[#75D1A1] dark:focus-visible:ring-[#75D1A1]/30 transition-colors"
+						/>
+					</div>
 
-			<p class="text-sm text-[#57534E] dark:text-[#A8A29E] mt-6">
-				Belum memiliki akun?
-				<a href="/register" class="font-semibold text-[#0F5132] dark:text-[#75D1A1] hover:underline">Daftar di sini</a>
-			</p>
+					<div class="space-y-2">
+						<label for="login-password" class="block text-sm font-medium text-[#1C1917] dark:text-[#F2F0EB]">
+							Kata Sandi
+						</label>
+						<div class="relative">
+							<input
+								id="login-password"
+								name="password"
+								type={showPassword ? 'text' : 'password'}
+								autocomplete="current-password"
+								bind:value={password}
+								placeholder="Masukkan kata sandi"
+								class="w-full pl-3.5 pr-12 py-2.5 text-[15px] rounded-md bg-[#FFFFFF] dark:bg-[#1D1C1A] border border-[#D6D3CD] dark:border-[#3A3834] focus-visible:border-[#0F5132] focus-visible:ring-2 focus-visible:ring-[#0F5132]/30 dark:focus-visible:border-[#75D1A1] dark:focus-visible:ring-[#75D1A1]/30 transition-colors"
+							/>
+							<button
+								type="button"
+								onclick={() => (showPassword = !showPassword)}
+								class="absolute right-0.5 top-1/2 -translate-y-1/2 min-h-11 min-w-11 inline-flex items-center justify-center rounded-md text-[#57534E] hover:text-[#1C1917] dark:hover:text-[#F2F0EB]"
+								aria-label="Tampilkan atau sembunyikan kata sandi"
+							>
+								{#if showPassword}
+									<EyeOff class="w-4 h-4" aria-hidden="true" />
+								{:else}
+									<Eye class="w-4 h-4" aria-hidden="true" />
+								{/if}
+							</button>
+						</div>
+					</div>
+
+					{#if error}
+						<p class="text-sm text-[#B42318] bg-[#FEF3F2] dark:bg-[#2C1615] border border-[#FECDCA] dark:border-[#5C2623] rounded-md px-3.5 py-2.5">
+							{error}
+						</p>
+					{/if}
+
+					<button
+						type="submit"
+						disabled={submitting}
+						class="w-full py-2.5 px-4 rounded-md text-[15px] font-semibold text-white bg-[#0F5132] hover:bg-[#0B3D26] disabled:opacity-60 transition-colors"
+					>
+						{submitting ? 'Memproses...' : 'Masuk'}
+					</button>
+				</form>
+
+				<p class="text-sm text-[#57534E] dark:text-[#A8A29E] mt-6">
+					Belum memiliki akun?
+					<a href="/register" class="font-semibold text-[#0F5132] dark:text-[#75D1A1] hover:underline">Daftar di sini</a>
+				</p>
+			{/if}
 		</div>
 
 		<footer class="text-xs text-[#57534E] dark:text-[#A8A29E]">
