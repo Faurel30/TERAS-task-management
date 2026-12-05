@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
+	import { browser } from '$app/environment';
 	import { goto } from '$app/navigation';
 	import { appStore, getTodayStr, motionDuration } from '$lib/stores/app.svelte';
 	import terasLogo from '$lib/assets/teras.png';
@@ -11,6 +13,75 @@
 	let showPassword = $state(false);
 	let error = $state('');
 	let submitting = $state(false);
+
+	let showIntro = $state(
+		browser
+			? !sessionStorage.getItem('teras_intro_seen') &&
+					!window.matchMedia('(prefers-reduced-motion: reduce)').matches
+			: true
+	);
+	let introLeaving = $state(false);
+
+	function playIntroChime(type: 'in' | 'out') {
+		if (!browser) return;
+		try {
+			const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+			if (!AudioCtx) return;
+			const ctx = new AudioCtx();
+			if (ctx.state === 'suspended') {
+				void ctx.resume().catch(() => {});
+			}
+
+			const now = ctx.currentTime;
+			const notes = type === 'in' ? [523.25, 659.25] : [659.25, 523.25];
+
+			notes.forEach((freq, idx) => {
+				const osc = ctx.createOscillator();
+				const gain = ctx.createGain();
+				osc.type = 'sine';
+				osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+
+				gain.gain.setValueAtTime(0.0001, now + idx * 0.09);
+				gain.gain.exponentialRampToValueAtTime(0.055, now + idx * 0.09 + 0.03);
+				gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.09 + 0.36);
+
+				osc.connect(gain);
+				gain.connect(ctx.destination);
+				osc.start(now + idx * 0.09);
+				osc.stop(now + idx * 0.09 + 0.38);
+			});
+
+			setTimeout(() => {
+				void ctx.close().catch(() => {});
+			}, 700);
+		} catch {
+			// Abaikan jika browser memblokir autoplay audio
+		}
+	}
+
+	onMount(() => {
+		if (!showIntro) return;
+		try {
+			sessionStorage.setItem('teras_intro_seen', '1');
+		} catch {
+			// Ignore storage errors
+		}
+
+		playIntroChime('in');
+
+		const leaveTimer = setTimeout(() => {
+			introLeaving = true;
+			playIntroChime('out');
+		}, 1500);
+		const doneTimer = setTimeout(() => {
+			showIntro = false;
+		}, 2200);
+
+		return () => {
+			clearTimeout(leaveTimer);
+			clearTimeout(doneTimer);
+		};
+	});
 
 	let upcomingDeadlines = $derived(
 		appStore.tasks
@@ -50,6 +121,23 @@
 <svelte:head>
 	<title>Masuk - Teras</title>
 </svelte:head>
+
+{#if showIntro}
+	<div
+		aria-hidden="true"
+		class="teras-intro-curtain fixed inset-0 z-50 flex items-center justify-center bg-[#1C1917] transition-opacity duration-700 ease-in-out {introLeaving
+			? 'opacity-0 pointer-events-none'
+			: 'opacity-100'}"
+	>
+		<img
+			src={terasLogo}
+			alt=""
+			width="72"
+			height="72"
+			class="intro-logo w-18 h-18 rounded-xl object-cover shadow-lg"
+		/>
+	</div>
+{/if}
 
 <main class="min-h-screen grid lg:grid-cols-12 bg-[#F7F6F3] dark:bg-[#141413] text-[#1C1917] dark:text-[#F2F0EB]">
 	<!-- Left Editorial Panel -->

@@ -138,3 +138,20 @@
 .slide-down-3 {
 	animation: terasSlideDown 550ms cubic-bezier(0.22, 1, 0.36, 1) 240ms both;
 }
+
+@keyframes terasIntroLogo {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}
+
+.intro-logo {
+	animation: terasIntroLogo 850ms ease-out both;
+}
+
+html.skip-intro .teras-intro-curtain {
+	display: none !important;
+}
